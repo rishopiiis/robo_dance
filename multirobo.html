@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome Robot</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Arial', sans-serif;
+        overflow: hidden;
+    }
+
+    .container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .robot {
+        position: relative;
+        width: 300px;
+        height: 400px; /* shorter since no legs */
+        z-index: 10;
+    }
+
+    .head {
+        width: 200px;
+        height: 180px;
+        background: #4a4a4a;
+        border-radius: 50px 50px 40px 40px;
+        position: relative;
+        margin: 0 auto;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .face {
+        width: 160px;
+        height: 120px;
+        background: #2c2c2c;
+        border-radius: 30px;
+        position: absolute;
+        top: 30px;
+        left: 20px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+    }
+
+    .eye {
+        width: 40px;
+        height: 40px;
+        background: #00ffff;
+        border-radius: 50%;
+        position: relative;
+        animation: blink 4s infinite;
+        box-shadow: 0 0 20px #00ffff;
+    }
+
+    @keyframes blink {
+        0%, 90%, 100% { height: 40px; }
+        95% { height: 5px; }
+    }
+
+    .antenna {
+        width: 8px;
+        height: 40px;
+        background: #4a4a4a;
+        position: absolute;
+        top: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .antenna-ball {
+        width: 20px;
+        height: 20px;
+        background: #ff4444;
+        border-radius: 50%;
+        position: absolute;
+        top: -50px;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: translateX(-50%) scale(1); }
+        50% { transform: translateX(-50%) scale(1.2); }
+    }
+
+    .body {
+        width: 250px;
+        height: 270px;
+        background: #5a5a5a;
+        border-radius: 30px;
+        margin: 0 auto;
+        position: relative;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .screen {
+        width: 180px;
+        height: 150px;
+        background: #1a1a1a;
+        border-radius: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #00ff00;
+        font-size: 26px;
+        font-weight: bold;
+        text-align: center;
+        padding: 16px;
+        box-shadow: inset 0 0 10px rgba(0,255,0,0.5);
+        overflow-wrap: break-word;
+    }
+
+    .arm {
+        width: 60px;
+        height: 180px;
+        background: #4a4a4a;
+        border-radius: 30px;
+        position: absolute;
+        top: 50px;
+    }
+
+    .arm-left {
+        left: -50px;
+        transform-origin: top center;
+        animation: wave-left 3s infinite;
+    }
+
+    .arm-right {
+        right: -50px;
+        transform-origin: top center;
+        animation: wave-right 3s infinite 1.5s;
+    }
+
+    @keyframes wave-left {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-30deg); }
+        50% { transform: rotate(10deg); }
+        75% { transform: rotate(-20deg); }
+    }
+
+    @keyframes wave-right {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(30deg); }
+        50% { transform: rotate(-10deg); }
+        75% { transform: rotate(20deg); }
+    }
+
+    .hand {
+        width: 50px;
+        height: 40px;
+        background: #3a3a3a;
+        border-radius: 10px;
+        position: absolute;
+        bottom: 0;
+        left: 5px;
+    }
+
+    .speech-bubble {
+        position: absolute;
+        top: -100px;
+        background: white;
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.5s;
+        z-index: 20;
+    }
+
+    .speech-bubble::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 10px 10px 0;
+        border-style: solid;
+        border-color: white transparent transparent;
+    }
+
+    .speech-bubble.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .welcome-text {
+        font-size: 28px;
+        font-weight: bold;
+        color: #333;
+        text-align: center;
+    }
+
+    .floating-elements {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .floating-element {
+        position: absolute;
+        font-size: 24px;
+        opacity: 0.7;
+        animation: float 15s infinite linear;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(100vh) rotate(0deg); }
+        100% { transform: translateY(-100px) rotate(360deg); }
+    }
+
+    .controls {
+        position: absolute;
+        bottom: 30px;
+        display: flex;
+        gap: 20px;
+        z-index: 30;
+    }
+
+    .control-btn {
+        padding: 12px 25px;
+        background: rgba(255,255,255,0.2);
+        border: 2px solid white;
+        color: white;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        transition: all 0.3s;
+        backdrop-filter: blur(5px);
+    }
+
+    .control-btn:hover {
+        background: rgba(255,255,255,0.3);
+        transform: scale(1.05);
+    }
+
+    /* New styles for active robots */
+    .active-robots {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+    }
+
+    .active-robot {
+        position: absolute;
+        width: 80px;
+        height: 100px;
+        animation: moveAround 20s infinite linear;
+    }
+
+    .active-robot .mini-head {
+        width: 50px;
+        height: 45px;
+        background: #4a4a4a;
+        border-radius: 15px 15px 10px 10px;
+        position: relative;
+        margin: 0 auto;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    }
+
+    .active-robot .mini-face {
+        width: 40px;
+        height: 30px;
+        background: #2c2c2c;
+        border-radius: 8px;
+        position: absolute;
+        top: 8px;
+        left: 5px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+    }
+
+    .active-robot .mini-eye {
+        width: 10px;
+        height: 10px;
+        background: #00ffff;
+        border-radius: 50%;
+        animation: mini-blink 3s infinite;
+        box-shadow: 0 0 5px #00ffff;
+    }
+
+    @keyframes mini-blink {
+        0%, 90%, 100% { height: 10px; }
+        95% { height: 2px; }
+    }
+
+    .active-robot .mini-body {
+        width: 60px;
+        height: 60px;
+        background: #5a5a5a;
+        border-radius: 10px;
+        margin: 0 auto;
+        position: relative;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    }
+
+    .active-robot .mini-arm {
+        width: 15px;
+        height: 45px;
+        background: #4a4a4a;
+        border-radius: 8px;
+        position: absolute;
+        top: 15px;
+    }
+
+    .active-robot .mini-arm-left {
+        left: -15px;
+        transform-origin: top center;
+        animation: mini-wave-left 2s infinite;
+    }
+
+    .active-robot .mini-arm-right {
+        right: -15px;
+        transform-origin: top center;
+        animation: mini-wave-right 2s infinite 1s;
+    }
+
+    @keyframes mini-wave-left {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-20deg); }
+        50% { transform: rotate(5deg); }
+        75% { transform: rotate(-10deg); }
+    }
+
+    @keyframes mini-wave-right {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(20deg); }
+        50% { transform: rotate(-5deg); }
+        75% { transform: rotate(10deg); }
+    }
+
+    .active-robot .mini-hand {
+        width: 12px;
+        height: 10px;
+        background: #3a3a3a;
+        border-radius: 3px;
+        position: absolute;
+        bottom: 0;
+        left: 2px;
+    }
+
+    @keyframes moveAround {
+        0% { 
+            transform: translate(0, 0) rotate(0deg);
+            animation-timing-function: ease-in-out;
+        }
+        25% { 
+            transform: translate(calc(100vw - 100px), calc(50vh - 50px)) rotate(90deg);
+            animation-timing-function: ease-in-out;
+        }
+        50% { 
+            transform: translate(calc(100vw - 100px), calc(100vh - 100px)) rotate(180deg);
+            animation-timing-function: ease-in-out;
+        }
+        75% { 
+            transform: translate(0, calc(100vh - 100px)) rotate(270deg);
+            animation-timing-function: ease-in-out;
+        }
+        100% { 
+            transform: translate(0, 0) rotate(360deg);
+            animation-timing-function: ease-in-out;
+        }
+    }
+
+    @keyframes moveAround2 {
+        0% { 
+            transform: translate(calc(100vw - 100px), 0) rotate(0deg);
+            animation-timing-function: ease-in-out;
+        }
+        25% { 
+            transform: translate(0, calc(50vh - 50px)) rotate(90deg);
+            animation-timing-function: ease-in-out;
+        }
+        50% { 
+            transform: translate(0, calc(100vh - 100px)) rotate(180deg);
+            animation-timing-function: ease-in-out;
+        }
+        75% { 
+            transform: translate(calc(100vw - 100px), calc(100vh - 100px)) rotate(270deg);
+            animation-timing-function: ease-in-out;
+        }
+        100% { 
+            transform: translate(calc(100vw - 100px), 0) rotate(360deg);
+            animation-timing-function: ease-in-out;
+        }
+    }
+
+    @keyframes moveAround3 {
+        0% { 
+            transform: translate(calc(50vw - 50px), calc(100vh - 100px)) rotate(0deg);
+            animation-timing-function: ease-in-out;
+        }
+        25% { 
+            transform: translate(calc(100vw - 100px), calc(50vh - 50px)) rotate(90deg);
+            animation-timing-function: ease-in-out;
+        }
+        50% { 
+            transform: translate(calc(50vw - 50px), 0) rotate(180deg);
+            animation-timing-function: ease-in-out;
+        }
+        75% { 
+            transform: translate(0, calc(50vh - 50px)) rotate(270deg);
+            animation-timing-function: ease-in-out;
+        }
+        100% { 
+            transform: translate(calc(50vw - 50px), calc(100vh - 100px)) rotate(360deg);
+            animation-timing-function: ease-in-out;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .robot { transform: scale(0.8); }
+        .welcome-text { font-size: 22px; }
+        .active-robot { transform: scale(0.8); }
+    }
+
+    @media (max-width: 480px) {
+        .robot { transform: scale(0.6); }
+        .controls { flex-direction: column; gap: 10px; }
+        .active-robot { transform: scale(0.6); }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="floating-elements" id="floatingElements"></div>
+    <div class="active-robots" id="activeRobots"></div>
+
+    <div class="speech-bubble" id="speechBubble">
+        <div class="welcome-text">Welcome All!</div>
+    </div>
+
+    <div class="robot">
+        <div class="head">
+            <div class="antenna"></div>
+            <div class="antenna-ball"></div>
+            <div class="face">
+                <div class="eye"></div>
+                <div class="eye"></div>
+            </div>
+        </div>
+        <div class="body">
+            <div class="screen" id="robotScreen">HELLO!</div>
+            <div class="arm arm-left">
+                <div class="hand"></div>
+            </div>
+            <div class="arm arm-right">
+                <div class="hand"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" id="welcomeBtn">Say Welcome</button>
+        <button class="control-btn" id="danceBtn">Dance Mode</button>
+        <button class="control-btn" id="resetBtn">Reset</button>
+        <button class="control-btn" id="addRobotBtn">Add Robot</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const speechBubble = document.getElementById('speechBubble');
+    const welcomeBtn = document.getElementById('welcomeBtn');
+    const danceBtn = document.getElementById('danceBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const addRobotBtn = document.getElementById('addRobotBtn');
+    const robotScreen = document.getElementById('robotScreen');
+    const floatingElements = document.getElementById('floatingElements');
+    const activeRobots = document.getElementById('activeRobots');
+    const robot = document.querySelector('.robot');
+
+    const symbols = ['🤖', '👋', '❤️', '⭐', '🔧', '💡', '🚀'];
+    for (let i = 0; i < 15; i++) {
+        const element = document.createElement('div');
+        element.className = 'floating-element';
+        element.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        element.style.left = Math.random() * 100 + 'vw';
+        element.style.animationDelay = Math.random() * 15 + 's';
+        element.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        floatingElements.appendChild(element);
+    }
+
+    // Create initial active robots
+    createActiveRobot('moveAround', 0);
+    createActiveRobot('moveAround2', 5);
+    createActiveRobot('moveAround3', 10);
+
+    function createActiveRobot(animationType, delay) {
+        const activeRobot = document.createElement('div');
+        activeRobot.className = 'active-robot';
+        activeRobot.style.animation = `${animationType} ${15 + Math.random() * 10}s infinite linear`;
+        activeRobot.style.animationDelay = `${delay}s`;
+        activeRobot.style.left = `${Math.random() * 80 + 10}vw`;
+        activeRobot.style.top = `${Math.random() * 80 + 10}vh`;
+        
+        const head = document.createElement('div');
+        head.className = 'mini-head';
+        
+        const face = document.createElement('div');
+        face.className = 'mini-face';
+        
+        const eye1 = document.createElement('div');
+        eye1.className = 'mini-eye';
+        
+        const eye2 = document.createElement('div');
+        eye2.className = 'mini-eye';
+        
+        face.appendChild(eye1);
+        face.appendChild(eye2);
+        head.appendChild(face);
+        
+        const body = document.createElement('div');
+        body.className = 'mini-body';
+        
+        const armLeft = document.createElement('div');
+        armLeft.className = 'mini-arm mini-arm-left';
+        const handLeft = document.createElement('div');
+        handLeft.className = 'mini-hand';
+        armLeft.appendChild(handLeft);
+        
+        const armRight = document.createElement('div');
+        armRight.className = 'mini-arm mini-arm-right';
+        const handRight = document.createElement('div');
+        handRight.className = 'mini-hand';
+        armRight.appendChild(handRight);
+        
+        body.appendChild(armLeft);
+        body.appendChild(armRight);
+        
+        activeRobot.appendChild(head);
+        activeRobot.appendChild(body);
+        
+        activeRobots.appendChild(activeRobot);
+    }
+
+    welcomeBtn.addEventListener('click', function() {
+        speechBubble.classList.add('show');
+        typeText(robotScreen, "WELCOME ALL!", 100);
+
+        const leftArm = document.querySelector('.arm-left');
+        const rightArm = document.querySelector('.arm-right');
+        leftArm.style.animation = 'wave-left 0.8s infinite';
+        rightArm.style.animation = 'wave-right 0.8s infinite 0.4s';
+
+        // Make active robots wave faster too
+        document.querySelectorAll('.mini-arm-left').forEach(arm => {
+            arm.style.animation = 'mini-wave-left 0.5s infinite';
+        });
+        document.querySelectorAll('.mini-arm-right').forEach(arm => {
+            arm.style.animation = 'mini-wave-right 0.5s infinite 0.25s';
+        });
+
+        setTimeout(() => {
+            speechBubble.classList.remove('show');
+        }, 5000);
+    });
+
+    danceBtn.addEventListener('click', function() {
+        typeText(robotScreen, "LET'S DANCE! 💃", 80);
+        robot.style.animation = 'dance 1s infinite';
+
+        const styleSheet = document.styleSheets[0];
+        const danceKeyframes = `
+            @keyframes dance {
+                0%, 100% { transform: translateY(0) rotate(0deg); }
+                25% { transform: translateY(-20px) rotate(-5deg); }
+                50% { transform: translateY(0) rotate(0deg); }
+                75% { transform: translateY(-10px) rotate(5deg); }
+            }
+        `;
+        styleSheet.insertRule(danceKeyframes, styleSheet.cssRules.length);
+
+        const leftArm = document.querySelector('.arm-left');
+        const rightArm = document.querySelector('.arm-right');
+        leftArm.style.animation = 'wave-left 0.5s infinite';
+        rightArm.style.animation = 'wave-right 0.5s infinite 0.25s';
+
+        // Make active robots dance too
+        document.querySelectorAll('.active-robot').forEach(bot => {
+            bot.style.animationDuration = '5s';
+        });
+
+        document.body.style.background = 'linear-gradient(135deg, #ff0080, #8000ff, #0080ff)';
+        document.body.style.animation = 'partyBackground 10s infinite alternate';
+
+        const partyBackgroundKeyframes = `
+            @keyframes partyBackground {
+                0% { background: linear-gradient(135deg, #ff0080, #8000ff, #0080ff); }
+                25% { background: linear-gradient(135deg, #00ff80, #ff8000, #8000ff); }
+                50% { background: linear-gradient(135deg, #8000ff, #00ff80, #ff0080); }
+                75% { background: linear-gradient(135deg, #ff8000, #0080ff, #00ff80); }
+                100% { background: linear-gradient(135deg, #0080ff, #ff0080, #ff8000); }
+            }
+        `;
+        styleSheet.insertRule(partyBackgroundKeyframes, styleSheet.cssRules.length);
+    });
+
+    resetBtn.addEventListener('click', function() {
+        speechBubble.classList.remove('show');
+        typeText(robotScreen, "HELLO!", 100);
+
+        const leftArm = document.querySelector('.arm-left');
+        const rightArm = document.querySelector('.arm-right');
+        leftArm.style.animation = 'wave-left 3s infinite';
+        rightArm.style.animation = 'wave-right 3s infinite 1.5s';
+
+        // Reset active robots
+        document.querySelectorAll('.mini-arm-left').forEach(arm => {
+            arm.style.animation = 'mini-wave-left 2s infinite';
+        });
+        document.querySelectorAll('.mini-arm-right').forEach(arm => {
+            arm.style.animation = 'mini-wave-right 2s infinite 1s';
+        });
+
+        document.querySelectorAll('.active-robot').forEach(bot => {
+            bot.style.animationDuration = '20s';
+        });
+
+        robot.style.animation = 'none';
+        document.body.style.background = 'linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d)';
+        document.body.style.animation = 'none';
+    });
+
+    addRobotBtn.addEventListener('click', function() {
+        const animationTypes = ['moveAround', 'moveAround2', 'moveAround3'];
+        const randomType = animationTypes[Math.floor(Math.random() * animationTypes.length)];
+        createActiveRobot(randomType, 0);
+        
+        typeText(robotScreen, "NEW FRIEND!", 100);
+    });
+
+    function typeText(element, text, speed) {
+        element.textContent = '';
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            }
+        }
+        type();
+    }
+
+    setTimeout(() => { welcomeBtn.click(); }, 2000);
+});
+</script>
+</body>
+</html>
